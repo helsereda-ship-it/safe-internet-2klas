@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подорож країною Безпечного інтернету — 2 клас НУШ</title>
+  <style>
+    :root {
+      --gold: #f6c453;
+      --gold-dark: #b97c14;
+      --panel: rgba(255, 249, 234, 0.96);
+      --ink: #1e2d3d;
+      --teal: #0e4a5c;
+      --red: #b62d28;
+      --green: #1f8a5b;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #0b2239 url("assets/bg.png") center bottom / 100% 100% no-repeat;
+    }
+
+    /* Яскрава анімація руху потяга на фіналі */
+    body.departing {
+      animation: trainChug 0.36s ease-in-out infinite;
+    }
+
+    @keyframes trainChug {
+      0% { background-position: center bottom; }
+      25% { background-position: calc(50% - 5px) calc(100% - 7px); }
+      50% { background-position: center bottom; }
+      75% { background-position: calc(50% + 4px) calc(100% - 5px); }
+      100% { background-position: center bottom; }
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px 0;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .counter-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #135569, #092c38);
+      border: 2px solid var(--gold);
+      color: #fff;
+      min-width: 155px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .counter-label { font-weight: 800; font-size: 14px; text-align: center; }
+
+    .pips {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .pip {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(246,196,83,0.65);
+    }
+
+    .pip.done { background: #5eead4; border-color: #fff; }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .title-banner {
+      padding: 7px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #145b70, #082936);
+      border: 2.5px solid var(--gold);
+      color: #fff;
+      font-size: clamp(18px, 2.3vw, 27px);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    }
+
+    .event-badge {
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #cf3933, #8d1d19);
+      border: 1.5px solid #ffd88a;
+      color: #fff7e6;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .controls { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #135569, #082834);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+
+    .icon-btn:hover { transform: translateY(-1px); }
+
+    /* Основна сцена піднята вище потяга */
+    .stage {
+      position: relative;
+      z-index: 6;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 24px;
+      padding-top: 2vh;
+      min-height: 0;
+    }
+
+    .guide-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 255px;
+      margin-top: 0.5vh;
+    }
+
+    .speech-bubble {
+      background: var(--panel);
+      border: 2.5px solid var(--gold-dark);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+    }
+
+    .guide-medallion {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 3.5px solid var(--gold);
+      background: radial-gradient(circle, #fffdf6 62%, #fde68a 100%);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.42);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .guide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      position: relative;
+      width: min(390px, 45vw);
+      aspect-ratio: 16 / 10;
+      background: #fff6df url("assets/ticket.png") center / 100% 100% no-repeat;
+      border-radius: 18px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 12px;
+      overflow: hidden;
+    }
+
+    .ticket-overlay-top {
+      background: rgba(255, 248, 230, 0.92);
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+
+    .ticket-char-img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 248, 230, 0.95);
+      padding: 4px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(185,124,20,0.45);
+    }
+
+    .ticket-name { font-size: 19px; font-weight: 900; line-height: 1.1; }
+    .ticket-meta { font-size: 13px; font-weight: 700; color: #475569; }
+
+    .ticket-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .game-btn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #166379, #092f3d);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .game-btn.primary {
+      background: linear-gradient(180deg, #f7cb5d, #c98612);
+      color: #1f2937;
+      border-color: #fff4cc;
+    }
+
+    .game-btn.cert-cta {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      border-color: #fef08a;
+      display: none;
+      animation: pulseBtn 1.8s infinite;
+    }
+
+    .game-btn.cert-cta.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .game-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    /* Банер фінального відправлення потяга */
+    .departure-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 4px solid var(--gold);
+      border-radius: 24px;
+      padding: 22px 32px;
+      max-width: min(640px, 92vw);
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.48);
+      margin-top: 3vh;
+      animation: popIn 0.45s ease-out;
+    }
+
+    .departure-banner.active { display: flex; }
+
+    .departure-title {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 900;
+      color: var(--teal);
+    }
+
+    .departure-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #243b53;
+      line-height: 1.4;
+    }
+
+    /* Хмарки пари з димаря під час руху */
+    .steam-layer {
+      position: fixed;
+      left: 27%;
+      top: 56%;
+      z-index: 5;
+      pointer-events: none;
+      display: none;
+    }
+
+    body.departing .steam-layer { display: block; }
+
+    .steam-puff {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.96), rgba(255,255,255,0));
+      animation: puffFloat 1.1s ease-out infinite;
+    }
+
+    .steam-puff:nth-child(2) { animation-delay: 0.35s; left: 18px; }
+    .steam-puff:nth-child(3) { animation-delay: 0.7s; left: 36px; }
+
+    @keyframes puffFloat {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0.95; }
+      100% { transform: translate(140px, -110px) scale(3.0); opacity: 0; }
+    }
+
+    /* Екран шифрування */
+    .cipher-screen {
+      display: none;
+      width: min(980px, 96vw);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .cipher-screen.active { display: grid; grid-template-columns: 1.08fr 1fr; }
+
+    .panel {
+      background: var(--panel);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .puzzle-head { display: flex; align-items: center; gap: 12px; }
+
+    .mini-char {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .puzzle-kicker { font-size: 13px; font-weight: 900; color: var(--teal); letter-spacing: 0.6px; }
+    .puzzle-title { font-size: 24px; font-weight: 900; }
+    .puzzle-hint { font-size: 14px; font-weight: 700; color: #334155; }
+
+    .cipher-slots {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 8px 0;
+    }
+
+    .slot {
+      width: 56px;
+      flex: 0 0 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .slot-sym {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .slot-sym svg { width: 30px; height: 30px; display: block; }
+
+    .slot-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .slot.selected .slot-box {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+    }
+
+    .slot.error .slot-box { border-color: var(--red); background: #fee2e2; }
+
+    .panel-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .book-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: var(--teal);
+      border-bottom: 2px dashed rgba(14,74,92,0.25);
+      padding-bottom: 6px;
+    }
+
+    /* Яскрава книжка-шифрувальник 4x4 */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .key-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid #e2e8f0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .key-btn svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .key-btn:hover { transform: translateY(-2px); border-color: var(--gold-dark); }
+
+    .key-btn.active {
+      border-color: var(--teal);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(14,74,92,0.22);
+    }
+
+    /* 6 віконець з індивідуальним перспективним позиціонуванням точно по центру кожного вікна */
+    .train-windows {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    body.departing .train-windows {
+      animation: wagonBob 0.36s ease-in-out infinite;
+    }
+
+    @keyframes wagonBob {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, -7px); }
+      50% { transform: translate(0, 0); }
+      75% { transform: translate(4px, -5px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Промінь фари паровоза під час руху */
+    .headlight-beam {
+      position: fixed;
+      left: 3%;
+      top: 66%;
+      width: 24%;
+      height: 18%;
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+      background: linear-gradient(270deg, rgba(255, 248, 180, 0.72) 0%, rgba(255, 244, 160, 0.25) 55%, rgba(255, 244, 160, 0) 100%);
+      clip-path: polygon(100% 42%, 100% 58%, 0% 100%, 0% 0%);
+      filter: blur(4px);
+    }
+
+    body.departing .headlight-beam {
+      display: block;
+      animation: beamPulse 0.36s ease-in-out infinite;
+    }
+
+    @keyframes beamPulse {
+      0%, 100% { opacity: 0.75; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-6px); }
+    }
+
+    .window-slot {
+      position: absolute;
+      cursor: pointer;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      pointer-events: auto;
+      transition: transform 0.15s;
+    }
+
+    .window-slot:hover {
+      transform: scale(1.04);
+    }
+
+    /* Піксельно виміряні координати 6 вікон у перспективі вагона (bg.png) */
+    .window-slot[data-idx="0"] { left: 54.74%; top: 71.22%; width: 5.28%; height: 10.29%; }
+    .window-slot[data-idx="1"] { left: 61.29%; top: 71.64%; width: 5.18%; height: 10.08%; }
+    .window-slot[data-idx="2"] { left: 67.74%; top: 72.06%; width: 4.99%; height: 9.66%; }
+    .window-slot[data-idx="3"] { left: 74.00%; top: 72.48%; width: 4.79%; height: 9.45%; }
+    .window-slot[data-idx="4"] { left: 80.06%; top: 72.85%; width: 4.59%; height: 9.20%; }
+    .window-slot[data-idx="5"] { left: 85.73%; top: 73.11%; width: 4.30%; height: 9.03%; }
+
+    /* Арочне вікно: звірятко сидить ВСЕРЕДИНІ за склом (по груди, не на весь зріст) */
+    .window-arch {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 48% 48% 3px 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .window-slot.boarded .window-arch {
+      background: radial-gradient(circle at 50% 40%, #fff8c8 15%, #ffd24c 68%, #d97706 100%);
+      box-shadow: inset 0 4px 10px rgba(120, 53, 15, 0.55), inset 0 -4px 8px rgba(120, 53, 15, 0.45);
+      border: 1.5px solid rgba(180, 83, 9, 0.85);
+    }
+
+    /* Тонка перекладина віконної рами + теплий відблиск скла ПОВЕРХ пасажира */
+    .window-slot.boarded .window-arch::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, transparent 36%, rgba(180, 83, 9, 0.55) 36%, rgba(180, 83, 9, 0.55) 40%, transparent 40%),
+        linear-gradient(90deg, transparent 48%, rgba(180, 83, 9, 0.45) 48%, rgba(180, 83, 9, 0.45) 52%, transparent 52%);
+    }
+
+    .window-slot.boarded .window-arch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(135deg, rgba(255, 250, 205, 0.32) 0%, rgba(245, 158, 11, 0.14) 55%, rgba(180, 83, 9, 0.16) 100%);
+      pointer-events: none;
+    }
+
+    /* Повністю видно голову та верхню частину звірятка чітко всередині скла */
+    .window-slot img {
+      width: 88%;
+      height: 90%;
+      object-fit: contain;
+      object-position: center bottom;
+      transform: translateY(4%);
+      mix-blend-mode: multiply;
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .window-slot.boarded img {
+      display: block;
+      animation: windowPeek 0.4s ease-out;
+    }
+
+    @keyframes windowPeek {
+      0% { transform: translateY(40%) scale(0.8); opacity: 0; }
+      100% { transform: translateY(4%) scale(1); opacity: 1; }
+    }
+
+    .window-badge {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #145b70, #082936);
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      z-index: 4;
+    }
+
+    .window-slot.boarded .window-badge {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border-color: #fff;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45) translateY(16px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Модальні вікна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 14, 24, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(560px, 94vw);
+      background: var(--panel);
+      border: 4px solid var(--gold);
+      border-radius: 26px;
+      padding: 24px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.55);
+    }
+
+    /* Стартове вікно знайомства */
+    .welcome-input {
+      width: min(380px, 90%);
+      padding: 11px 18px;
+      border-radius: 16px;
+      border: 2.5px solid var(--teal);
+      background: #fff;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      user-select: text;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .welcome-input:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.4);
+    }
+
+    .role-toggle {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .role-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .role-btn:hover {
+      border-color: var(--gold-dark);
+    }
+
+    .role-btn.active {
+      border-color: var(--teal);
+      background: #e0f2fe;
+      color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 74, 92, 0.2);
+    }
+
+    .badge-win {
+      background: var(--green);
+      color: #fff;
+      padding: 7px 22px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 12px rgba(31, 138, 91, 0.35);
+    }
+
+    .modal-char {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .modal-word {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--teal);
+      line-height: 1.05;
+    }
+
+    .modal-rule {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 2.5px dashed var(--green);
+      background: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .modal-card .game-btn {
+      font-size: 19px;
+      padding: 13px 32px;
+    }
+
+    /* Сертифікат */
+    .cert-card {
+      width: min(720px, 95vw);
+      background: linear-gradient(180deg, #fffdf6 0%, #fff6db 100%);
+      border: 6px double var(--gold-dark);
+      border-radius: 26px;
+      padding: 24px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.6), inset 0 0 0 4px rgba(246, 196, 83, 0.45);
+      position: relative;
+    }
+
+    .cert-ribbon {
+      background: linear-gradient(180deg, #cf3933, #8d1d19);
+      color: #fff8e7;
+      border: 2px solid var(--gold);
+      padding: 5px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .cert-title {
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 900;
+      color: var(--teal);
+      letter-spacing: 3px;
+      margin: 2px 0 0;
+    }
+
+    .cert-subtitle {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-top: -4px;
+    }
+
+    .cert-recipient {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .cert-name-input {
+      width: min(440px, 90%);
+      border: none;
+      border-bottom: 2.5px dashed var(--teal);
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 8px 8px 0 0;
+      padding: 4px 12px;
+      font-family: inherit;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      user-select: text;
+    }
+
+    .cert-name-input:focus {
+      background: #fff;
+      border-bottom-color: var(--gold-dark);
+    }
+
+    .cert-grade-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      padding: 2px 10px;
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+
+    .cert-grade-label:hover {
+      background: rgba(14, 74, 92, 0.08);
+    }
+
+    .cert-text {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      max-width: 580px;
+      color: #243b53;
+    }
+
+    .cert-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .cert-word-pill {
+      background: #e0f2fe;
+      border: 1.5px solid var(--teal);
+      color: var(--teal);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    .cert-animals {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .cert-animals img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .cert-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 820px) {
+      .cipher-screen.active { grid-template-columns: 1fr; }
+      .stage { flex-direction: column; align-items: center; gap: 10px; }
+      .guide-medallion { width: 92px; height: 92px; }
+      .ticket-card { width: min(340px, 88vw); }
+      .slot { width: 42px; flex: 0 0 42px; }
+      .slot-box { width: 40px; height: 42px; font-size: 18px; }
+      .cert-animals img { width: 46px; height: 46px; }
+    }
+
+    @media print {
+      html, body {
+        background: #fff !important;
+        width: auto;
+        height: auto;
+        overflow: visible;
+      }
+      .scene, #win-modal, #welcome-modal, .cert-actions {
+        display: none !important;
+      }
+      #cert-modal {
+        position: static !important;
+        display: flex !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .cert-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 6px double #b97c14 !important;
+      }
+      .cert-name-input {
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <header class="topbar">
+      <div class="counter-pill">
+        <div class="counter-label" id="passenger-counter">Пасажири 0 / 6</div>
+        <div class="pips" id="pips"></div>
+      </div>
+
+      <div class="title-stack">
+        <div class="title-banner">Подорож країною Безпечного інтернету</div>
+        <div class="event-badge">День безпечного інтернету • Чарівний експрес</div>
+      </div>
+
+      <div class="controls">
+        <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+        <button class="icon-btn" id="reset-btn" title="Почати спочатку">↺</button>
+        <button class="icon-btn" id="fs-btn" title="На весь екран">⛶</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="guide-wrap" id="guide-wrap">
+        <div class="speech-bubble" id="speech-bubble">
+          Усі квитки зашифровано! Розшифруй слова безпеки, щоб пасажири сіли в потяг!
+        </div>
+        <div class="guide-medallion">
+          <img class="guide-img" src="assets/detective.png" alt="Лисеня-детектив" />
+        </div>
+      </div>
+
+      <section class="ticket-screen" id="ticket-screen">
+        <div class="ticket-card">
+          <div class="ticket-overlay-top">ЕКСПРЕС БЕЗПЕЧНОГО ІНТЕРНЕТУ</div>
+          <img class="ticket-char-img" id="ticket-char-img" src="assets/bunny.png" alt="Пасажир" />
+          <div class="ticket-footer">
+            <div class="ticket-name" id="ticket-char-name">Зайчик</div>
+            <div class="ticket-meta" id="ticket-meta">Квиток № 01 • Місце 1</div>
+          </div>
+        </div>
+        <div class="ticket-actions">
+          <button class="game-btn primary" id="open-ticket-btn">Відкрити квиток</button>
+          <button class="game-btn cert-cta" id="open-cert-btn">🏆 Отримати сертифікат</button>
+        </div>
+      </section>
+
+      <!-- Фінальний банер, поки потяг вирушає -->
+      <section class="departure-banner" id="departure-banner">
+        <div class="departure-title">🚂 Чух-чух! Потяг вирушає!</div>
+        <div class="departure-text">
+          Ви успішно завершили подорож країною Безпечного інтернету!<br />
+          Усі 6 звірят у вагоні — зараз вам видадуть святковий сертифікат!
+        </div>
+      </section>
+
+      <section class="cipher-screen" id="cipher-screen">
+        <div class="panel">
+          <div class="puzzle-head">
+            <img class="mini-char" id="puzzle-mini-char" src="assets/bunny.png" alt="" />
+            <div>
+              <div class="puzzle-kicker" id="puzzle-kicker">КВИТОК № 01 • ЗАЙЧИК</div>
+              <div class="puzzle-title">Розшифруй слово</div>
+            </div>
+          </div>
+          <div class="puzzle-hint" id="puzzle-hint">
+            Торкнись клітинки під символом, потім літери в книжці!
+          </div>
+          <div class="cipher-slots" id="cipher-slots"></div>
+          <div class="panel-actions">
+            <button class="game-btn primary" id="check-btn">Перевірити</button>
+            <button class="game-btn" id="clear-btn">Очистити</button>
+            <button class="game-btn" id="back-ticket-btn">До квитка</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="book-title">КНИЖКА-ШИФРУВАЛЬНИК</div>
+          <div class="book-grid" id="book-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Промінь фари та пара з димаря під час руху потяга -->
+    <div class="headlight-beam" aria-hidden="true"></div>
+    <div class="steam-layer" aria-hidden="true">
+      <div class="steam-puff"></div>
+      <div class="steam-puff"></div>
+      <div class="steam-puff"></div>
+    </div>
+
+    <!-- 6 вікон чітко поверх золотих арочних вікон потяга -->
+    <div class="train-windows" id="train-windows"></div>
+  </div>
+
+  <!-- Стартове вікно: запит імені та ролі (учень / учениця) -->
+  <div class="modal-backdrop open" id="welcome-modal">
+    <div class="modal-card">
+      <div class="badge-win">🚂 Подорож країною Безпечного інтернету</div>
+      <img class="modal-char" src="assets/detective.png" alt="Лисеня-детектив" style="width:140px;height:140px;" />
+      <div style="font-size:22px;font-weight:900;color:var(--teal);">Привіт! Як тебе звати?</div>
+      <div style="font-size:15px;font-weight:700;color:#475569;margin-top:-6px;">
+        Напиши своє ім’я та обери, щоб ми підписали сертифікат правильно!
+      </div>
+      <input
+        type="text"
+        class="welcome-input"
+        id="welcome-name-input"
+        placeholder="Введи своє ім'я..."
+        maxlength="32"
+        autocomplete="off"
+      />
+      <div class="role-toggle">
+        <button type="button" class="role-btn active" id="role-boy-btn">👦 Учень 2 класу</button>
+        <button type="button" class="role-btn" id="role-girl-btn">👧 Учениця 2 класу</button>
+      </div>
+      <button class="game-btn primary" id="start-game-btn">Почати подорож! 🚂</button>
+    </div>
+  </div>
+
+  <!-- Модальне вікно перемоги рівня -->
+  <div class="modal-backdrop" id="win-modal">
+    <div class="modal-card">
+      <div class="badge-win">✨ Квиток розшифровано!</div>
+      <img class="modal-char" id="modal-char" src="assets/bunny.png" alt="" />
+      <div class="modal-word" id="modal-word">ПАРОЛЬ</div>
+      <div class="modal-rule" id="modal-rule">Не кажи свій пароль нікому, крім батьків.</div>
+      <button class="game-btn primary" id="board-btn">Посадити в потяг • Далі</button>
+    </div>
+  </div>
+
+  <!-- Фінальний сертифікат -->
+  <div class="modal-backdrop" id="cert-modal">
+    <div class="cert-card">
+      <div class="cert-ribbon">🏆 День безпечного інтернету</div>
+      <div class="cert-title">СЕРТИФІКАТ</div>
+      <div class="cert-subtitle" id="cert-subtitle">Юного знавця безпечного інтернету</div>
+      <div class="cert-recipient">
+        <input
+          type="text"
+          class="cert-name-input"
+          id="cert-name-input"
+          placeholder="Ім'я учня"
+          aria-label="Ім'я учня"
+          title="Натисни, щоб змінити ім'я"
+        />
+        <div
+          class="cert-grade-label"
+          id="cert-grade-label"
+          title="Натисни, щоб перемкнути: Учень / Учениця"
+        >Учень 2 класу</div>
+      </div>
+      <div class="cert-text">
+        Нагороджується за успішне завершення гри <strong>«Подорож країною Безпечного інтернету»</strong>!
+        Усі 6 таємних слів безпеки розшифровано, а всі пасажири щасливо вирушили у подорож!
+      </div>
+      <div class="cert-words">
+        <span class="cert-word-pill">ПАРОЛЬ</span>
+        <span class="cert-word-pill">ПРОФІЛЬ</span>
+        <span class="cert-word-pill">ЧАТ</span>
+        <span class="cert-word-pill">ФОТО</span>
+        <span class="cert-word-pill">ВІРУС</span>
+        <span class="cert-word-pill">ДОВІРА</span>
+      </div>
+      <div class="cert-animals">
+        <img src="assets/bunny.png" alt="Зайчик" />
+        <img src="assets/squirrel.png" alt="Білочка" />
+        <img src="assets/hedgehog.png" alt="Їжачок" />
+        <img src="assets/bear.png" alt="Ведмедик" />
+        <img src="assets/fox.png" alt="Лисеня" />
+        <img src="assets/owl.png" alt="Совеня" />
+      </div>
+      <div class="cert-actions">
+        <button class="game-btn primary" id="print-cert-btn">🖨️ Друкувати / Зберегти PDF</button>
+        <button class="game-btn" id="close-cert-btn">До потяга</button>
+        <button class="game-btn" id="replay-cert-btn">Грати ще раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      { id: 1, name: "Зайчик", asset: "assets/bunny.png", word: "ПАРОЛЬ", rule: "Не кажи свій пароль нікому, крім батьків." },
+      { id: 2, name: "Білочка", asset: "assets/squirrel.png", word: "ПРОФІЛЬ", rule: "Не став у профілі домашню адресу чи школу." },
+      { id: 3, name: "Їжачок", asset: "assets/hedgehog.png", word: "ЧАТ", rule: "Не спілкуйся в чаті з незнайомцями." },
+      { id: 4, name: "Ведмедик", asset: "assets/bear.png", word: "ФОТО", rule: "Питай дозволу дорослих, перш ніж викладати фото." },
+      { id: 5, name: "Лисеня", asset: "assets/fox.png", word: "ВІРУС", rule: "Не відкривай підозрілі посилання й файли." },
+      { id: 6, name: "Совеня", asset: "assets/owl.png", word: "ДОВІРА", rule: "Завжди розповідай батькам або вчителю про тривожні речі." }
+    ];
+
+    const BOOK_LETTERS = ["А","В","Д","І","К","Л","М","О","П","Р","С","Т","У","Ф","Ч","Ь"];
+
+    const COLOR_SVG = {
+      "А": `<svg viewBox="0 0 32 32"><path fill="#ef4444" d="M16 28s-11-6.8-11-15a6.5 6.5 0 0 1 11-4.6A6.5 6.5 0 0 1 27 13c0 8.2-11 15-11 15z"/></svg>`,
+      "В": `<svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="5" fill="#2563eb"/></svg>`,
+      "Д": `<svg viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="#7c3aed"/></svg>`,
+      "І": `<svg viewBox="0 0 32 32"><path fill="#0d9488" d="M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z"/></svg>`,
+      "К": `<svg viewBox="0 0 32 32"><polygon points="16,3 29,12 24,28 8,28 3,12" fill="#16a34a"/></svg>`,
+      "Л": `<svg viewBox="0 0 32 32"><polygon points="16,2 20,11 30,12 22.5,19 24.5,29 16,24 7.5,29 9.5,19 2,12 12,11" fill="#f59e0b"/></svg>`,
+      "М": `<svg viewBox="0 0 32 32"><polygon points="16,4 29,27 3,27" fill="#f97316"/></svg>`,
+      "О": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ec4899"/></svg>`,
+      "П": `<svg viewBox="0 0 32 32"><circle cx="16" cy="9" r="5" fill="#9333ea"/><circle cx="16" cy="23" r="5" fill="#9333ea"/><circle cx="9" cy="16" r="5" fill="#9333ea"/><circle cx="23" cy="16" r="5" fill="#9333ea"/><circle cx="16" cy="16" r="4" fill="#fde047"/></svg>`,
+      "Р": `<svg viewBox="0 0 32 32"><polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="#06b6d4"/></svg>`,
+      "С": `<svg viewBox="0 0 32 32"><path fill="#0284c7" d="M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z"/></svg>`,
+      "Т": `<svg viewBox="0 0 32 32"><path fill="#eab308" d="M22 4a12 12 0 1 0 6 22 10 10 0 1 1-6-22z"/></svg>`,
+      "У": `<svg viewBox="0 0 32 32"><polygon points="18,2 6,18 15,18 13,30 26,14 17,14" fill="#a855f7"/></svg>`,
+      "Ф": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#10b981" stroke-width="5"/></svg>`,
+      "Ч": `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="13" ry="8" fill="#e11d48"/></svg>`,
+      "Ь": `<svg viewBox="0 0 32 32"><path fill="#22c55e" d="M26 5C14 5 6 13 6 26c13 0 20-8 20-21z"/></svg>`
+    };
+
+    const state = {
+      playerName: "",
+      playerRole: "boy", // "boy" або "girl"
+      currentIndex: 0,
+      solved: Array(LEVELS.length).fill(false),
+      inputs: LEVELS.map(l => Array(l.word.length).fill("")),
+      selectedSlot: 0,
+      selectedLetter: "А",
+      inCipher: false,
+      soundOn: true,
+      certShownOnce: false,
+      isDeparting: false
+    };
+
+    function playTone(freq, duration = 0.14) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playTrainWhistle() {
+      if (!state.soundOn) return;
+      playTone(440, 0.35);
+      setTimeout(() => playTone(554, 0.45), 180);
+      setTimeout(() => playTone(440, 0.3), 750);
+      setTimeout(() => playTone(554, 0.5), 950);
+      // Ритмічний звук «чух-чух»
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => playTone(i % 2 === 0 ? 130 : 165, 0.11), 350 + i * 360);
+      }
+    }
+
+    function playFanfare() {
+      if (!state.soundOn) return;
+      [523, 659, 784, 1046].forEach((f, idx) => {
+        setTimeout(() => playTone(f, 0.22), idx * 120);
+      });
+    }
+
+    function iconForLetter(letter) {
+      return COLOR_SVG[letter] || "";
+    }
+
+    function syncRoleUI() {
+      const isGirl = state.playerRole === "girl";
+      document.getElementById("role-boy-btn").classList.toggle("active", !isGirl);
+      document.getElementById("role-girl-btn").classList.toggle("active", isGirl);
+      document.getElementById("cert-grade-label").textContent = isGirl ? "Учениця 2 класу" : "Учень 2 класу";
+      document.getElementById("cert-subtitle").textContent = isGirl
+        ? "Юної знавчині безпечного інтернету"
+        : "Юного знавця безпечного інтернету";
+      document.getElementById("cert-name-input").placeholder = isGirl ? "Ім'я учениці" : "Ім'я учня";
+    }
+
+    function renderTopbar() {
+      const count = state.solved.filter(Boolean).length;
+      document.getElementById("passenger-counter").textContent = `Пасажири ${count} / ${LEVELS.length}`;
+      const pips = document.getElementById("pips");
+      pips.innerHTML = "";
+      state.solved.forEach(done => {
+        const d = document.createElement("div");
+        d.className = "pip" + (done ? " done" : "");
+        pips.appendChild(d);
+      });
+    }
+
+    function renderTrainWindows() {
+      const container = document.getElementById("train-windows");
+      container.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const w = document.createElement("div");
+        w.className = "window-slot" + (state.solved[idx] ? " boarded" : "");
+        w.setAttribute("data-idx", idx);
+        w.title = `Місце ${lvl.id}: ${lvl.name}`;
+        w.innerHTML = `
+          <div class="window-arch">
+            <img src="${lvl.asset}" alt="${lvl.name}" />
+          </div>
+          <span class="window-badge">${lvl.id}</span>
+        `;
+        w.onclick = () => {
+          if (state.isDeparting) return;
+          state.currentIndex = idx;
+          state.inCipher = false;
+          render();
+        };
+        container.appendChild(w);
+      });
+    }
+
+    function renderBook() {
+      const grid = document.getElementById("book-grid");
+      grid.innerHTML = "";
+      BOOK_LETTERS.forEach(letter => {
+        const btn = document.createElement("button");
+        btn.className = "key-btn" + (state.selectedLetter === letter ? " active" : "");
+        btn.innerHTML = `${iconForLetter(letter)}<span>${letter}</span>`;
+        btn.onclick = () => {
+          state.selectedLetter = letter;
+          playTone(520, 0.07);
+          const lvl = LEVELS[state.currentIndex];
+          state.inputs[state.currentIndex][state.selectedSlot] = letter;
+          if (state.selectedSlot < lvl.word.length - 1) {
+            state.selectedSlot++;
+          }
+          renderCipher();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCipher() {
+      const lvl = LEVELS[state.currentIndex];
+      const arr = state.inputs[state.currentIndex];
+      document.getElementById("puzzle-mini-char").src = lvl.asset;
+      document.getElementById("puzzle-kicker").textContent = `КВИТОК № 0${lvl.id} • ${lvl.name.toUpperCase()}`;
+      document.getElementById("puzzle-hint").textContent =
+        `Вибрано «${state.selectedLetter}» — торкнись клітинки під символом, потім літери в книжці!`;
+
+      const slots = document.getElementById("cipher-slots");
+      slots.innerHTML = "";
+      [...lvl.word].forEach((ch, i) => {
+        const slot = document.createElement("div");
+        slot.className = "slot" + (state.selectedSlot === i ? " selected" : "");
+        slot.innerHTML = `
+          <div class="slot-sym">${iconForLetter(ch)}</div>
+          <div class="slot-box">${arr[i] || ""}</div>
+        `;
+        slot.onclick = () => {
+          state.selectedSlot = i;
+          renderCipher();
+        };
+        slots.appendChild(slot);
+      });
+      renderBook();
+    }
+
+    function render() {
+      const count = state.solved.filter(Boolean).length;
+      const allDone = count === LEVELS.length;
+      const lvl = LEVELS[state.currentIndex];
+      renderTopbar();
+      renderTrainWindows();
+
+      document.getElementById("ticket-char-img").src = lvl.asset;
+      document.getElementById("ticket-char-name").textContent = lvl.name;
+      document.getElementById("ticket-meta").textContent = `Квиток № 0${lvl.id} • Місце ${lvl.id}`;
+
+      const certCta = document.getElementById("open-cert-btn");
+      certCta.classList.toggle("visible", allDone && !state.isDeparting);
+
+      const greetingPrefix = state.playerName ? `${state.playerName}, ` : "";
+      const speech = document.getElementById("speech-bubble");
+      if (allDone) {
+        speech.textContent = `Ура! ${greetingPrefix}усі 6 пасажирів у потязі! Отримуй свій сертифікат!`;
+      } else if (count > 0) {
+        speech.textContent = `Чудово! Уже ${count} з ${LEVELS.length} у вагоні! Відкривай наступний квиток!`;
+      } else {
+        speech.textContent = "Усі квитки зашифровано! Розшифруй слова безпеки, щоб пасажири сіли в потяг!";
+      }
+
+      const ticketScreen = document.getElementById("ticket-screen");
+      const cipherScreen = document.getElementById("cipher-screen");
+      const guideWrap = document.getElementById("guide-wrap");
+      const departureBanner = document.getElementById("departure-banner");
+
+      if (state.isDeparting) {
+        ticketScreen.style.display = "none";
+        guideWrap.style.display = "none";
+        cipherScreen.classList.remove("active");
+        departureBanner.classList.add("active");
+      } else if (state.inCipher) {
+        departureBanner.classList.remove("active");
+        ticketScreen.style.display = "none";
+        guideWrap.style.display = "none";
+        cipherScreen.classList.add("active");
+        renderCipher();
+      } else {
+        departureBanner.classList.remove("active");
+        cipherScreen.classList.remove("active");
+        ticketScreen.style.display = "flex";
+        guideWrap.style.display = "flex";
+      }
+    }
+
+    function openCertificate() {
+      const certInput = document.getElementById("cert-name-input");
+      if (state.playerName) {
+        certInput.value = state.playerName;
+      }
+      syncRoleUI();
+      playFanfare();
+      document.getElementById("cert-modal").classList.add("open");
+    }
+
+    function startDepartureSequence() {
+      state.isDeparting = true;
+      document.body.classList.add("departing");
+      playTrainWhistle();
+      render();
+
+      setTimeout(() => {
+        state.isDeparting = false;
+        document.body.classList.remove("departing");
+        render();
+        openCertificate();
+      }, 3800);
+    }
+
+    function resetGame() {
+      state.currentIndex = 0;
+      state.solved.fill(false);
+      state.inputs = LEVELS.map(l => Array(l.word.length).fill(""));
+      state.selectedSlot = 0;
+      state.inCipher = false;
+      state.certShownOnce = false;
+      state.isDeparting = false;
+      document.body.classList.remove("departing");
+      document.getElementById("win-modal").classList.remove("open");
+      document.getElementById("cert-modal").classList.remove("open");
+      document.getElementById("welcome-modal").classList.add("open");
+      render();
+    }
+
+    function confirmWelcome() {
+      const val = document.getElementById("welcome-name-input").value.trim();
+      state.playerName = val;
+      document.getElementById("cert-name-input").value = val;
+      syncRoleUI();
+      document.getElementById("welcome-modal").classList.remove("open");
+      playTone(620, 0.12);
+      render();
+    }
+
+    document.getElementById("role-boy-btn").onclick = () => {
+      state.playerRole = "boy";
+      playTone(540, 0.06);
+      syncRoleUI();
+    };
+
+    document.getElementById("role-girl-btn").onclick = () => {
+      state.playerRole = "girl";
+      playTone(600, 0.06);
+      syncRoleUI();
+    };
+
+    // Також можна клікнути прямо на підпис у сертифікаті, щоб перемкнути Учень / Учениця
+    document.getElementById("cert-grade-label").onclick = () => {
+      state.playerRole = state.playerRole === "boy" ? "girl" : "boy";
+      syncRoleUI();
+    };
+
+    const MALE_A_NAMES = new Set(["микита", "ілля", "лука", "сава", "кузьма", "фома", "хома", "нікіта", "данилка", "ілюша", "ваня", "петя", "коля", "вася", "діма", "рома", "тьома", "льоша", "вітя", "міша", "гріша", "гоша", "слава", "сєва"]);
+
+    function autoDetectRole(name) {
+      const firstWord = name.trim().toLowerCase().split(/\s+/)[0] || "";
+      if (firstWord.length < 2) return;
+      if (MALE_A_NAMES.has(firstWord)) {
+        state.playerRole = "boy";
+      } else if (/[ая]$/.test(firstWord)) {
+        state.playerRole = "girl";
+      } else {
+        state.playerRole = "boy";
+      }
+      syncRoleUI();
+    }
+
+    document.getElementById("welcome-name-input").addEventListener("input", (e) => {
+      autoDetectRole(e.target.value);
+    });
+
+    document.getElementById("start-game-btn").onclick = confirmWelcome;
+    document.getElementById("welcome-name-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") confirmWelcome();
+    });
+
+    document.getElementById("open-ticket-btn").onclick = () => {
+      state.selectedSlot = 0;
+      state.inCipher = true;
+      playTone(620, 0.1);
+      render();
+    };
+
+    document.getElementById("open-cert-btn").onclick = openCertificate;
+
+    document.getElementById("back-ticket-btn").onclick = () => {
+      state.inCipher = false;
+      render();
+    };
+
+    document.getElementById("clear-btn").onclick = () => {
+      state.inputs[state.currentIndex].fill("");
+      state.selectedSlot = 0;
+      renderCipher();
+    };
+
+    document.getElementById("check-btn").onclick = () => {
+      const lvl = LEVELS[state.currentIndex];
+      const guess = state.inputs[state.currentIndex].join("");
+      if (guess === lvl.word) {
+        state.solved[state.currentIndex] = true;
+        playTone(784, 0.2);
+        const allDone = state.solved.every(Boolean);
+        document.getElementById("modal-char").src = lvl.asset;
+        document.getElementById("modal-word").textContent = lvl.word;
+        document.getElementById("modal-rule").textContent = lvl.rule;
+        document.getElementById("board-btn").textContent = allDone
+          ? "Посадити в потяг • У дорогу! 🚂"
+          : "Посадити в потяг • Далі";
+        document.getElementById("win-modal").classList.add("open");
+      } else {
+        playTone(240, 0.18);
+        document.querySelectorAll(".slot").forEach((el, idx) => {
+          if (state.inputs[state.currentIndex][idx] !== lvl.word[idx]) {
+            el.classList.add("error");
+            setTimeout(() => el.classList.remove("error"), 450);
+          }
+        });
+      }
+    };
+
+    document.getElementById("board-btn").onclick = () => {
+      document.getElementById("win-modal").classList.remove("open");
+      state.inCipher = false;
+      const next = state.solved.findIndex(v => !v);
+      state.currentIndex = next >= 0 ? next : 0;
+      render();
+      if (next === -1 && !state.certShownOnce) {
+        state.certShownOnce = true;
+        setTimeout(startDepartureSequence, 500);
+      }
+    };
+
+    document.getElementById("print-cert-btn").onclick = () => {
+      window.print();
+    };
+
+    document.getElementById("close-cert-btn").onclick = () => {
+      document.getElementById("cert-modal").classList.remove("open");
+    };
+
+    document.getElementById("replay-cert-btn").onclick = resetGame;
+    document.getElementById("reset-btn").onclick = resetGame;
+
+    document.getElementById("sound-btn").onclick = (e) => {
+      state.soundOn = !state.soundOn;
+      e.currentTarget.textContent = state.soundOn ? "🔊" : "🔇";
+    };
+
+    document.getElementById("fs-btn").onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+
+    syncRoleUI();
+    render();
+  </script>
+</body>
+</html>
