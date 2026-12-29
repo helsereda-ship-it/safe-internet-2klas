@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таємниці Безпечного інтернету — Експрес 2 клас НУШ</title>
+  <style>
+    :root {
+      --gold: #f6c453;
+      --gold-dark: #b97c14;
+      --panel: rgba(255, 249, 234, 0.96);
+      --ink: #1e2d3d;
+      --teal: #0e4a5c;
+      --red: #b62d28;
+      --green: #1f8a5b;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #0b2239 url("assets/bg.png") center / cover no-repeat;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 18px 10px;
+    }
+
+    .scene::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(8, 26, 48, 0.08), rgba(6, 18, 34, 0.35));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .counter-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #135569, #092c38);
+      border: 2px solid var(--gold);
+      color: #fff;
+      min-width: 155px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .counter-label { font-weight: 800; font-size: 14px; text-align: center; }
+
+    .pips {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .pip {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(246,196,83,0.65);
+    }
+
+    .pip.done { background: #5eead4; border-color: #fff; }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .title-banner {
+      padding: 7px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #145b70, #082936);
+      border: 2.5px solid var(--gold);
+      color: #fff;
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    }
+
+    .event-badge {
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #cf3933, #8d1d19);
+      border: 1.5px solid #ffd88a;
+      color: #fff7e6;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .controls { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #135569, #082834);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+
+    .icon-btn:hover { transform: translateY(-1px); }
+
+    .stage {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 6px 0;
+      min-height: 0;
+    }
+
+    .guide-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 260px;
+    }
+
+    .speech-bubble {
+      background: var(--panel);
+      border: 2.5px solid var(--gold-dark);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+    }
+
+    /* Круглий медальйон для детектива замість білого квадрата */
+    .guide-medallion {
+      width: 144px;
+      height: 144px;
+      border-radius: 50%;
+      border: 3.5px solid var(--gold);
+      background: radial-gradient(circle, #fffdf6 62%, #fde68a 100%);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.42);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .guide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      position: relative;
+      width: min(390px, 46vw);
+      aspect-ratio: 16 / 10;
+      background: #fff6df url("assets/ticket.png") center / 100% 100% no-repeat;
+      border-radius: 18px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px 14px;
+      overflow: hidden;
+    }
+
+    .ticket-overlay-top {
+      background: rgba(255, 248, 230, 0.92);
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+
+    /* Прибираємо білий фон на світлому квитку */
+    .ticket-char-img {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 248, 230, 0.95);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(185,124,20,0.45);
+    }
+
+    .ticket-name { font-size: 17px; font-weight: 900; line-height: 1.1; }
+    .ticket-meta { font-size: 12px; font-weight: 700; color: #475569; }
+
+    .game-btn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #166379, #092f3d);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+
+    .game-btn.primary {
+      background: linear-gradient(180deg, #f7cb5d, #c98612);
+      color: #1f2937;
+      border-color: #fff4cc;
+    }
+
+    .game-btn:hover { filter: brightness(1.06); }
+
+    .cipher-screen {
+      display: none;
+      width: min(1020px, 97vw);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .cipher-screen.active { display: grid; grid-template-columns: 1.08fr 1fr; }
+
+    .panel {
+      background: var(--panel);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .puzzle-head { display: flex; align-items: center; gap: 12px; }
+
+    .mini-char {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .puzzle-kicker { font-size: 12px; font-weight: 900; color: var(--teal); letter-spacing: 0.6px; }
+    .puzzle-title { font-size: 22px; font-weight: 900; }
+    .puzzle-hint { font-size: 13px; font-weight: 700; color: #334155; }
+
+    .cipher-slots {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .slot {
+      width: 54px;
+      flex: 0 0 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .slot-sym {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .slot-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .slot.selected .slot-box {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+    }
+
+    .slot.error .slot-box { border-color: var(--red); background: #fee2e2; }
+
+    .panel-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .book-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: var(--teal);
+      border-bottom: 2px dashed rgba(14,74,92,0.25);
+      padding-bottom: 6px;
+    }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .key-btn.active {
+      border-color: var(--teal);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(14,74,92,0.25);
+    }
+
+    /* Компактна напівпрозора панель вагонів,
