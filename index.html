@@ -1590,5 +1590,76 @@
     updateHeader();
     showTicketScreen();
   </script>
+<script>
+(function () {
+  const ASSET_PATHS = {
+    bg: 'assets/bg.png',
+    ticket: 'assets/ticket.png',
+    detective: 'assets/detective.png',
+    bunny: 'assets/bunny.png',
+    squirrel: 'assets/squirrel.png',
+    hedgehog: 'assets/hedgehog.png',
+    bear: 'assets/bear.png',
+    fox: 'assets/fox.png',
+    owl: 'assets/owl.png'
+  };
+
+  // 1. Перевірка доступності всіх PNG у консолі (F12 -> Console)
+  const loadedImages = {};
+  Object.entries(ASSET_PATHS).forEach(([key, src]) => {
+    const img = new Image();
+    img.onload = () => {
+      loadedImages[key] = src;
+    };
+    img.onerror = () => {
+      console.warn('[Safe-Internet Assets] Не знайдено файл:', src);
+    };
+    img.src = src;
+  });
+
+  // 2. Фон сцени (якщо є контейнер гри)
+  const applyBackground = () => {
+    const bgUrl = ASSET_PATHS.bg;
+    document.body.style.backgroundImage = `url("${bgUrl}")`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundRepeat = 'no-repeat';
+  };
+
+  // 3. Підстановка персонажа в картку квитка та міні-іконку
+  const CHARACTER_KEYS = ['bunny', 'squirrel', 'hedgehog', 'bear', 'fox', 'owl'];
+
+  window.setSafeInternetCharacter = function (levelIndex = 0, isDetective = false) {
+    const key = isDetective
+      ? 'detective'
+      : CHARACTER_KEYS[levelIndex % CHARACTER_KEYS.length];
+    const src = ASSET_PATHS[key];
+
+    const renderImg = (el, altText, cls) => {
+      if (!el) return;
+      el.innerHTML = `<img src="${src}" alt="${altText}" class="${cls}" style="width:100%;height:100%;object-fit:contain;display:block;" onerror="this.style.display='none';">`;
+    };
+
+    renderImg(document.getElementById('ticket-char-preview'), key, 'ticket-char-img');
+    renderImg(document.getElementById('puzzle-mini-char'), key, 'puzzle-mini-img');
+  };
+
+  // 4. Шаблон квитка, якщо є елемент із класом/ID ticket-card
+  const applyTicketTemplate = () => {
+    const ticketCard = document.querySelector('.ticket-card');
+    if (!ticketCard) return;
+    ticketCard.style.backgroundImage = `url("${ASSET_PATHS.ticket}")`;
+    ticketCard.style.backgroundSize = 'cover';
+    ticketCard.style.backgroundPosition = 'center';
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyBackground();
+    applyTicketTemplate();
+    window.setSafeInternetCharacter(0, false);
+  });
+})();
+</script>
+
 </body>
 </html>
