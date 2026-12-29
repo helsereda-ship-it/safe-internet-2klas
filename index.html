@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таємниці Безпечного інтернету — Експрес 2 клас НУШ</title>
+  <style>
+    :root {
+      --gold: #f6c453;
+      --gold-dark: #b97c14;
+      --panel: rgba(255, 249, 234, 0.96);
+      --ink: #1e2d3d;
+      --teal: #0e4a5c;
+      --red: #b62d28;
+      --green: #1f8a5b;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: #0b2239 url("assets/bg.png") center bottom / 100% 100% no-repeat;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 18px 0;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .counter-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #135569, #092c38);
+      border: 2px solid var(--gold);
+      color: #fff;
+      min-width: 155px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .counter-label { font-weight: 800; font-size: 14px; text-align: center; }
+
+    .pips {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .pip {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(246,196,83,0.65);
+    }
+
+    .pip.done { background: #5eead4; border-color: #fff; }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .title-banner {
+      padding: 7px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #145b70, #082936);
+      border: 2.5px solid var(--gold);
+      color: #fff;
+      font-size: clamp(18px, 2.4vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+    }
+
+    .event-badge {
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #cf3933, #8d1d19);
+      border: 1.5px solid #ffd88a;
+      color: #fff7e6;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .controls { display: flex; gap: 8px; }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #135569, #082834);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+
+    .icon-btn:hover { transform: translateY(-1px); }
+
+    /* Основна сцена піднята вище потяга */
+    .stage {
+      position: relative;
+      z-index: 6;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 24px;
+      padding-top: 2.5vh;
+      min-height: 0;
+    }
+
+    .guide-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 245px;
+      margin-top: 1vh;
+    }
+
+    .speech-bubble {
+      background: var(--panel);
+      border: 2.5px solid var(--gold-dark);
+      border-radius: 18px;
+      padding: 9px 13px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+    }
+
+    .guide-medallion {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 3.5px solid var(--gold);
+      background: radial-gradient(circle, #fffdf6 62%, #fde68a 100%);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.42);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .guide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      position: relative;
+      width: min(370px, 44vw);
+      aspect-ratio: 16 / 10;
+      background: #fff6df url("assets/ticket.png") center / 100% 100% no-repeat;
+      border-radius: 18px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 12px;
+      overflow: hidden;
+    }
+
+    .ticket-overlay-top {
+      background: rgba(255, 248, 230, 0.92);
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--teal);
+    }
+
+    .ticket-char-img {
+      width: 102px;
+      height: 102px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .ticket-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 248, 230, 0.95);
+      padding: 4px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(185,124,20,0.45);
+    }
+
+    .ticket-name { font-size: 17px; font-weight: 900; line-height: 1.1; }
+    .ticket-meta { font-size: 12px; font-weight: 700; color: #475569; }
+
+    .game-btn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #166379, #092f3d);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+
+    .game-btn.primary {
+      background: linear-gradient(180deg, #f7cb5d, #c98612);
+      color: #1f2937;
+      border-color: #fff4cc;
+    }
+
+    .game-btn:hover { filter: brightness(1.06); }
+
+    /* Екран шифрування */
+    .cipher-screen {
+      display: none;
+      width: min(980px, 96vw);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .cipher-screen.active { display: grid; grid-template-columns: 1.08fr 1fr; }
+
+    .panel {
+      background: var(--panel);
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .puzzle-head { display: flex; align-items: center; gap: 12px; }
+
+    .mini-char {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .puzzle-kicker { font-size: 12px; font-weight: 900; color: var(--teal); letter-spacing: 0.6px; }
+    .puzzle-title { font-size: 22px; font-weight: 900; }
+    .puzzle-hint { font-size: 13px; font-weight: 700; color: #334155; }
+
+    .cipher-slots {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 8px 0;
+    }
+
+    .slot {
+      width: 56px;
+      flex: 0 0 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .slot-sym {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+
+    .slot-sym svg { width: 30px; height: 30px; display: block; }
+
+    .slot-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .slot.selected .slot-box {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.35);
+    }
+
+    .slot.error .slot-box { border-color: var(--red); background: #fee2e2; }
+
+    .panel-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    .book-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: var(--teal);
+      border-bottom: 2px dashed rgba(14,74,92,0.25);
+      padding-bottom: 6px;
+    }
+
+    /* Яскрава книжка-шифрувальник 4x4 */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .key-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: #fff;
+      border: 2.5px solid #e2e8f0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .key-btn svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .key-btn:hover { transform: translateY(-2px); border-color: var(--gold-dark); }
+
+    .key-btn.active {
+      border-color: var(--teal);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(14,74,92,0.22);
+    }
+
+    /* 6 віконець ПРЯМО поверх вікон червоного вагона на bg.png */
+    .train-windows {
+      position: fixed;
+      left: 54.4%;
+      width: 36.4%;
+      top: 75.2%;
+      height: 14.2%;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.4%;
+      pointer-events: auto;
+    }
+
+    .window-slot {
+      position: relative;
+      border-radius: 42% 42% 8px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      transition: transform 0.15s;
+    }
+
+    .window-slot:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(1.04);
+    }
+
+    .window-slot img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      display: none;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    }
+
+    .window-slot.boarded img {
+      display: block;
+      animation: popIn 0.35s ease-out;
+    }
+
+    .window-badge {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #145b70, #082936);
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    .window-slot.boarded .window-badge {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      border-color: #fff;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4) translateY(15px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Модальне вікно */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 14, 24, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: min(470px, 94vw);
+      background: var(--panel);
+      border: 3.5px solid var(--gold);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.55);
+    }
+
+    .badge-win {
+      background: var(--green);
+      color: #fff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .modal-char {
+      width: 138px;
+      height: 138px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .modal-word { font-size: 30px; font-weight: 900; letter-spacing: 2px; color: var(--teal); }
+    .modal-rule {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px dashed var(--green);
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .cipher-screen.active { grid-template-columns: 1fr; }
+      .stage { flex-direction: column; align-items: center; gap: 10px; }
+      .guide-medallion { width: 92px; height: 92px; }
+      .ticket-card { width: min(340px, 88vw); }
+      .slot { width: 42px; flex: 0 0 42px; }
+      .slot-box { width: 40px; height: 42px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <header class="topbar">
+      <div class="counter-pill">
+        <div class="counter-label" id="passenger-counter">Пасажири 0 / 6</div>
+        <div class="pips" id="pips"></div>
+      </div>
+
+      <div class="title-stack">
+        <div class="title-banner">Таємниці Безпечного інтернету</div>
+        <div class="event-badge">Другий тиждень лютого • День безпечного інтернету</div>
+      </div>
+
+      <div class="controls">
+        <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+        <button class="icon-btn" id="reset-btn" title="Почати спочатку">↺</button>
+        <button class="icon-btn" id="fs-btn" title="На весь екран">⛶</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="guide-wrap" id="guide-wrap">
+        <div class="speech-bubble" id="speech-bubble">
+          Усі квитки зашифровано! Розшифруй слова безпеки, щоб пасажири сіли в потяг!
+        </div>
+        <div class="guide-medallion">
+          <img class="guide-img" src="assets/detective.png" alt="Лисеня-детектив" />
+        </div>
+      </div>
+
+      <section class="ticket-screen" id="ticket-screen">
+        <div class="ticket-card">
+          <div class="ticket-overlay-top">ЕКСПРЕС БЕЗПЕЧНОГО ІНТЕРНЕТУ</div>
+          <img class="ticket-char-img" id="ticket-char-img" src="assets/bunny.png" alt="Пасажир" />
+          <div class="ticket-footer">
+            <div class="ticket-name" id="ticket-char-name">Зайчик</div>
+            <div class="ticket-meta" id="ticket-meta">Квиток № 01 • Місце 1</div>
+          </div>
+        </div>
+        <button class="game-btn primary" id="open-ticket-btn">Відкрити квиток</button>
+      </section>
+
+      <section class="cipher-screen" id="cipher-screen">
+        <div class="panel">
+          <div class="puzzle-head">
+            <img class="mini-char" id="puzzle-mini-char" src="assets/bunny.png" alt="" />
+            <div>
+              <div class="puzzle-kicker" id="puzzle-kicker">КВИТОК № 01 • ЗАЙЧИК</div>
+              <div class="puzzle-title">Розшифруй слово</div>
+            </div>
+          </div>
+          <div class="puzzle-hint" id="puzzle-hint">
+            Торкнись клітинки під символом, потім літери в книжці!
+          </div>
+          <div class="cipher-slots" id="cipher-slots"></div>
+          <div class="panel-actions">
+            <button class="game-btn primary" id="check-btn">Перевірити</button>
+            <button class="game-btn" id="clear-btn">Очистити</button>
+            <button class="game-btn" id="back-ticket-btn">До квитка</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="book-title">КНИЖКА-ШИФРУВАЛЬНИК</div>
+          <div class="book-grid" id="book-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 6 вікон прямо поверх вагона потяга -->
+    <div class="train-windows" id="train-windows"></div>
+  </div>
+
+  <div class="modal-backdrop" id="win-modal">
+    <div class="modal-card">
+      <div class="badge-win">✨ Квиток розшифровано!</div>
+      <img class="modal-char" id="modal-char" src="assets/bunny.png" alt="" />
+      <div class="modal-word" id="modal-word">ПАРОЛЬ</div>
+      <div class="modal-rule" id="modal-rule">Не кажи свій пароль нікому, крім батьків.</div>
+      <button class="game-btn primary" id="board-btn">Посадити в потяг • Далі</button>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      { id: 1, name: "Зайчик", asset: "assets/bunny.png", word: "ПАРОЛЬ", rule: "Не кажи свій пароль нікому, крім батьків." },
+      { id: 2, name: "Білочка", asset: "assets/squirrel.png", word: "ПРОФІЛЬ", rule: "Не став у профілі домашню адресу чи школу." },
+      { id: 3, name: "Їжачок", asset: "assets/hedgehog.png", word: "ЧАТ", rule: "Не спілкуйся в чаті з незнайомцями." },
+      { id: 4, name: "Ведмедик", asset: "assets/bear.png", word: "ФОТО", rule: "Питай дозволу дорослих, перш ніж викладати фото." },
+      { id: 5, name: "Лисеня", asset: "assets/fox.png", word: "ВІРУС", rule: "Не відкривай підозрілі посилання й файли." },
+      { id: 6, name: "Совеня", asset: "assets/owl.png", word: "ДОВІРА", rule: "Завжди розповідай батькам або вчителю про тривожні речі." }
+    ];
+
+    // 16 літер у книжці 4х4 (усі 14 літер зі слів + 2 додаткові)
+    const BOOK_LETTERS = ["А","В","Д","І","К","Л","М","О","П","Р","С","Т","У","Ф","Ч","Ь"];
+
+    // Яскраві різнокольорові векторні символи для кожної літери
+    const COLOR_SVG = {
+      "А": `<svg viewBox="0 0 32 32"><path fill="#ef4444" d="M16 28s-11-6.8-11-15a6.5 6.5 0 0 1 11-4.6A6.5 6.5 0 0 1 27 13c0 8.2-11 15-11 15z"/></svg>`,
+      "В": `<svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="5" fill="#2563eb"/></svg>`,
+      "Д": `<svg viewBox="0 0 32 32"><polygon points="16,3 29,16 16,29 3,16" fill="#7c3aed"/></svg>`,
+      "І": `<svg viewBox="0 0 32 32"><path fill="#0d9488" d="M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8z"/></svg>`,
+      "К": `<svg viewBox="0 0 32 32"><polygon points="16,3 29,12 24,28 8,28 3,12" fill="#16a34a"/></svg>`,
+      "Л": `<svg viewBox="0 0 32 32"><polygon points="16,2 20,11 30,12 22.5,19 24.5,29 16,24 7.5,29 9.5,19 2,12 12,11" fill="#f59e0b"/></svg>`,
+      "М": `<svg viewBox="0 0 32 32"><polygon points="16,4 29,27 3,27" fill="#f97316"/></svg>`,
+      "О": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#ec4899"/></svg>`,
+      "П": `<svg viewBox="0 0 32 32"><circle cx="16" cy="9" r="5" fill="#9333ea"/><circle cx="16" cy="23" r="5" fill="#9333ea"/><circle cx="9" cy="16" r="5" fill="#9333ea"/><circle cx="23" cy="16" r="5" fill="#9333ea"/><circle cx="16" cy="16" r="4" fill="#fde047"/></svg>`,
+      "Р": `<svg viewBox="0 0 32 32"><polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" fill="#06b6d4"/></svg>`,
+      "С": `<svg viewBox="0 0 32 32"><path fill="#0284c7" d="M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z"/></svg>`,
+      "Т": `<svg viewBox="0 0 32 32"><path fill="#eab308" d="M22 4a12 12 0 1 0 6 22 10 10 0 1 1-6-22z"/></svg>`,
+      "У": `<svg viewBox="0 0 32 32"><polygon points="18,2 6,18 15,18 13,30 26,14 17,14" fill="#a855f7"/></svg>`,
+      "Ф": `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="#10b981" stroke-width="5"/></svg>`,
+      "Ч": `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="13" ry="8" fill="#e11d48"/></svg>`,
+      "Ь": `<svg viewBox="0 0 32 32"><path fill="#22c55e" d="M26 5C14 5 6 13 6 26c13 0 20-8 20-21z"/></svg>`
+    };
+
+    const state = {
+      currentIndex: 0,
+      solved: Array(LEVELS.length).fill(false),
+      inputs: LEVELS.map(l => Array(l.word.length).fill("")),
+      selectedSlot: 0,
+      selectedLetter: "А",
+      inCipher: false,
+      soundOn: true
+    };
+
+    function playTone(freq, duration = 0.14) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function iconForLetter(letter) {
+      return COLOR_SVG[letter] || "";
+    }
+
+    function renderTopbar() {
+      const count = state.solved.filter(Boolean).length;
+      document.getElementById("passenger-counter").textContent = `Пасажири ${count} / ${LEVELS.length}`;
+      const pips = document.getElementById("pips");
+      pips.innerHTML = "";
+      state.solved.forEach(done => {
+        const d = document.createElement("div");
+        d.className = "pip" + (done ? " done" : "");
+        pips.appendChild(d);
+      });
+    }
+
+    function renderTrainWindows() {
+      const container = document.getElementById("train-windows");
+      container.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const w = document.createElement("div");
+        w.className = "window-slot" + (state.solved[idx] ? " boarded" : "");
+        w.title = `Місце ${lvl.id}: ${lvl.name}`;
+        w.innerHTML = `<img src="${lvl.asset}" alt="${lvl.name}" /><span class="window-badge">${lvl.id}</span>`;
+        w.onclick = () => {
+          state.currentIndex = idx;
+          state.inCipher = false;
+          render();
+        };
+        container.appendChild(w);
+      });
+    }
+
+    function renderBook() {
+      const grid = document.getElementById("book-grid");
+      grid.innerHTML = "";
+      BOOK_LETTERS.forEach(letter => {
+        const btn = document.createElement("button");
+        btn.className = "key-btn" + (state.selectedLetter === letter ? " active" : "");
+        btn.innerHTML = `${iconForLetter(letter)}<span>${letter}</span>`;
+        btn.onclick = () => {
+          state.selectedLetter = letter;
+          playTone(520, 0.07);
+          const lvl = LEVELS[state.currentIndex];
+          state.inputs[state.currentIndex][state.selectedSlot] = letter;
+          if (state.selectedSlot < lvl.word.length - 1) {
+            state.selectedSlot++;
+          }
+          renderCipher();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCipher() {
+      const lvl = LEVELS[state.currentIndex];
+      const arr = state.inputs[state.currentIndex];
+      document.getElementById("puzzle-mini-char").src = lvl.asset;
+      document.getElementById("puzzle-kicker").textContent = `КВИТОК № 0${lvl.id} • ${lvl.name.toUpperCase()}`;
+      document.getElementById("puzzle-hint").textContent =
+        `Вибрано «${state.selectedLetter}» — торкнись клітинки під символом, потім літери в книжці!`;
+
+      const slots = document.getElementById("cipher-slots");
+      slots.innerHTML = "";
+      [...lvl.word].forEach((ch, i) => {
+        const slot = document.createElement("div");
+        slot.className = "slot" + (state.selectedSlot === i ? " selected" : "");
+        slot.innerHTML = `
+          <div class="slot-sym">${iconForLetter(ch)}</div>
+          <div class="slot-box">${arr[i] || ""}</div>
+        `;
+        slot.onclick = () => {
+          state.selectedSlot = i;
+          renderCipher();
+        };
+        slots.appendChild(slot);
+      });
+      renderBook();
+    }
+
+    function render() {
+      const count = state.solved.filter(Boolean).length;
+      const lvl = LEVELS[state.currentIndex];
+      renderTopbar();
+      renderTrainWindows();
+
+      document.getElementById("ticket-char-img").src = lvl.asset;
+      document.getElementById("ticket-char-name").textContent = lvl.name;
+      document.getElementById("ticket-meta").textContent = `Квиток № 0${lvl.id} • Місце ${lvl.id}`;
+
+      const speech = document.getElementById("speech-bubble");
+      if (count === LEVELS.length) {
+        speech.textContent = "Ура! Усі 6 пасажирів у потязі! Експрес безпеки готовий до руху!";
+      } else if (count > 0) {
+        speech.textContent = `Чудово! Уже ${count} з ${LEVELS.length} у вагоні! Відкривай наступний квиток!`;
+      } else {
+        speech.textContent = "Усі квитки зашифровано! Розшифруй слова безпеки, щоб пасажири сіли в потяг!";
+      }
+
+      const ticketScreen = document.getElementById("ticket-screen");
+      const cipherScreen = document.getElementById("cipher-screen");
+      const guideWrap = document.getElementById("guide-wrap");
+
+      if (state.inCipher) {
+        ticketScreen.style.display = "none";
+        guideWrap.style.display = "none";
+        cipherScreen.classList.add("active");
+        renderCipher();
+      } else {
+        cipherScreen.classList.remove("active");
+        ticketScreen.style.display = "flex";
+        guideWrap.style.display = "flex";
+      }
+    }
+
+    document.getElementById("open-ticket-btn").onclick = () => {
+      state.selectedSlot = 0;
+      state.inCipher = true;
+      playTone(620, 0.1);
+      render();
+    };
+
+    document.getElementById("back-ticket-btn").onclick = () => {
+      state.inCipher = false;
+      render();
+    };
+
+    document.getElementById("clear-btn").onclick = () => {
+      state.inputs[state.currentIndex].fill("");
+      state.selectedSlot = 0;
+      renderCipher();
+    };
+
+    document.getElementById("check-btn").onclick = () => {
+      const lvl = LEVELS[state.currentIndex];
+      const guess = state.inputs[state.currentIndex].join("");
+      if (guess === lvl.word) {
+        state.solved[state.currentIndex] = true;
+        playTone(784, 0.2);
+        document.getElementById("modal-char").src = lvl.asset;
+        document.getElementById("modal-word").textContent = lvl.word;
+        document.getElementById("modal-rule").textContent = lvl.rule;
+        document.getElementById("win-modal").classList.add("open");
+      } else {
+        playTone(240, 0.18);
+        document.querySelectorAll(".slot").forEach((el, idx) => {
+          if (state.inputs[state.currentIndex][idx] !== lvl.word[idx]) {
+            el.classList.add("error");
+            setTimeout(() => el.classList.remove("error"), 450);
+          }
+        });
+      }
+    };
+
+    document.getElementById("board-btn").onclick = () => {
+      document.getElementById("win-modal").classList.remove("open");
+      state.inCipher = false;
+      const next = state.solved.findIndex(v => !v);
+      state.currentIndex = next >= 0 ? next : 0;
+      render();
+    };
+
+    document.getElementById("reset-btn").onclick = () => {
+      state.currentIndex = 0;
+      state.solved.fill(false);
+      state.inputs = LEVELS.map(l => Array(l.word.length).fill(""));
+      state.selectedSlot = 0;
+      state.inCipher = false;
+      render();
+    };
+
+    document.getElementById("sound-btn").onclick = (e) => {
+      state.soundOn = !state.soundOn;
+      e.currentTarget.textContent = state.soundOn ? "🔊" : "🔇";
+    };
+
+    document.getElementById("fs-btn").onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
